@@ -23,16 +23,19 @@ say() { printf '\n%s\n' "$*"; }
 die() { say "STOPPED: $*"; exit 1; }
 ask() { local reply; printf '%s ' "$1" >&2; read -r reply </dev/tty; printf '%s' "$reply"; }
 
-if ! command -v adb >/dev/null 2>&1; then
+# "Does adb run?", not "does it exist?": on a partly updated Termux, adb can install
+# but fail to start until libc++ is upgraded to match it.
+if ! adb version >/dev/null 2>&1; then
     say "Installing adb (android-tools)..."
     # A private apt cache: the default one can vanish mid-install when storage is nearly full.
     mkdir -p "$HOME/apt-cache/archives/partial"
-    apt-get -o Dir::Cache="$HOME/apt-cache" install -y android-tools || {
-        apt-get -o Dir::Cache="$HOME/apt-cache" update &&
-        apt-get -o Dir::Cache="$HOME/apt-cache" install -y android-tools
-    } || die "Could not install android-tools. Check free storage, then run this again."
+    apt_() { apt-get -o Dir::Cache="$HOME/apt-cache" "$@"; }
+    apt_ update
+    apt_ install -y libc++ android-tools ||
+        die "Could not install android-tools. Check free storage, then run this again."
 fi
-adb version >/dev/null 2>&1 || die "adb is installed but will not start. Copy the output of: adb version"
+adb version >/dev/null 2>&1 ||
+    die "adb is installed but will not start. Copy the output of: adb version"
 
 adb start-server >/dev/null 2>&1
 

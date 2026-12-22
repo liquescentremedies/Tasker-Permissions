@@ -8,3 +8,13 @@ Usually this process can be hard to go through so I created an app to make it ea
 
 ## Use At Your Own Risk
 ADB is a very powerful tool and can wreak havoc on your device if used improperly. This app is a simple UI wrapper to run some ADB commands on your device and won't run any commands that can harm your device. Please make sure to always download the official app from this page so that you are sure you're running the correct commands!
+
+## No computer? Run it on the device
+
+On Android 11 or newer you can grant the same permissions from the device itself with [Termux](https://termux.dev) and Wireless debugging:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/liquescentremedies/Tasker-Permissions/main/termux/grant-tasker.sh -o grant-tasker.sh && bash grant-tasker.sh
+```
+
+Run it with `--revoke` to undo.
